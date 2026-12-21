@@ -1,0 +1,97 @@
+@model CarroDesenho
+@{
+    var lados = new[]
+    {
+        (O: "esquerdo", A: "esquerda", NoTopo: "", Aberto: "matrix(0 1 -1 0 160 170)"),
+        (O: "direito", A: "direita", NoTopo: "matrix(-1 0 0 1 200 0)", Aberto: "matrix(0 1 1 0 400 170)")
+    };
+}
+<svg id="@Model.Id" class="carro" viewBox="0 0 560 770" role="img" aria-label="Carro visto de cima, com as laterais, a frente e a traseira abertas">
+    <!-- Vista de cima -->
+    <g transform="translate(180 170)">
+        <path data-lugar="Para-choque dianteiro" d="M20 30 Q100 -8 180 30 L172 40 Q100 14 28 40 Z" />
+        <path data-lugar="Capô" d="M28 40 Q100 14 172 40 L168 128 Q100 112 32 128 Z" />
+        <path data-lugar="Para-brisa" class="vidro" d="M32 128 Q100 112 168 128 L154 182 Q100 170 46 182 Z" />
+        <path data-lugar="Teto" d="M46 182 Q100 170 154 182 V290 Q100 300 46 290 Z" />
+        <path data-lugar="Vidro traseiro" class="vidro" d="M46 290 Q100 300 154 290 L166 334 Q100 346 34 334 Z" />
+        <path data-lugar="Tampa do porta-malas" d="M34 334 Q100 346 166 334 L170 388 Q100 402 30 388 Z" />
+        <path data-lugar="Para-choque traseiro" d="M30 388 Q100 402 170 388 L180 394 Q100 424 20 394 Z" />
+        @foreach (var lado in lados)
+        {
+            <g transform="@lado.NoTopo">
+                <path data-lugar="Paralama dianteiro @lado.O" d="M8 52 Q10 40 28 40 L32 128 H8 Z" />
+                <path data-lugar="Porta dianteira @lado.A" d="M8 128 H32 L46 182 V232 H8 Z" />
+                <path data-lugar="Porta traseira @lado.A" d="M8 232 H46 V290 L34 334 H8 Z" />
+                <path data-lugar="Paralama traseiro @lado.O" d="M8 334 H34 L30 388 Q10 386 8 372 Z" />
+                <path data-lugar="Retrovisor @lado.O" d="M8 130 L-9 140 V152 H8 Z" />
+            </g>
+        }
+    </g>
+
+    <!-- Laterais -->
+    @foreach (var lado in lados)
+    {
+        <g transform="@lado.Aberto">
+            <path data-lugar="Coluna e borda do teto, lado @lado.O" d="M140 62 L178 11 Q182 6 190 6 H255 Q265 6 270 13 L300 62 H290 L262 16 H180 L144 62 Z" />
+            <path data-lugar="Vidro da porta dianteira @lado.A" class="vidro" d="M144 62 L180 16 H222 V62 Z" />
+            <path data-lugar="Vidro da porta traseira @lado.A" class="vidro" d="M222 16 H262 L290 62 H222 Z" />
+            <path data-lugar="Para-choque dianteiro, lado @lado.O" d="M30 66 V118 H8 Q0 118 0 108 V86 Q2 70 30 66 Z" />
+            <path data-lugar="Paralama dianteiro @lado.O" d="M30 66 Q70 56 144 62 H140 V118 H123 A38 38 0 0 0 47 118 H30 Z" />
+            <path data-lugar="Porta dianteira @lado.A" d="M140 62 H222 V118 H140 Z" />
+            <path data-lugar="Porta traseira @lado.A" d="M222 62 H290 V118 H222 Z" />
+            <path data-lugar="Paralama traseiro @lado.O" d="M290 62 L385 64 Q395 66 395 76 V118 H373 A38 38 0 0 0 297 118 H290 Z" />
+            <path data-lugar="Para-choque traseiro, lado @lado.O" d="M395 76 Q420 78 420 92 V108 Q420 118 410 118 H395 Z" />
+            <g data-lugar="Roda dianteira @lado.A">
+                <circle class="pneu" cx="85" cy="118" r="32" />
+                <circle cx="85" cy="118" r="15" />
+            </g>
+            <g data-lugar="Roda traseira @lado.A">
+                <circle class="pneu" cx="335" cy="118" r="32" />
+                <circle cx="335" cy="118" r="15" />
+            </g>
+        </g>
+    }
+
+    <!-- Frente, virada para cima. Nesta vista, a esquerda do carro fica em x > 100 -->
+    <g transform="translate(380 150) rotate(180)">
+        <path data-lugar="Para-brisa" class="vidro" d="M48 8 H152 L170 52 H30 Z" />
+        <path data-lugar="Capô" d="M24 52 H176 L182 70 H18 Z" />
+        <path data-lugar="Painel da frente" d="M18 70 H182 L186 96 H14 Z" />
+        <path data-lugar="Farol direito" class="vidro" d="M22 74 H62 L58 92 H24 Z" />
+        <path data-lugar="Grade" class="vidro" d="M68 74 H132 V92 H68 Z" />
+        <path data-lugar="Farol esquerdo" class="vidro" d="M138 74 H178 L176 92 H142 Z" />
+        <path data-lugar="Para-choque dianteiro" d="M14 96 H186 V110 Q186 118 178 118 H22 Q14 118 14 110 Z" />
+        <path data-lugar="Roda dianteira direita" class="pneu" d="M22 118 H52 V132 H22 Z" />
+        <path data-lugar="Roda dianteira esquerda" class="pneu" d="M148 118 H178 V132 H148 Z" />
+    </g>
+
+    <!-- Traseira -->
+    <g transform="translate(180 610)">
+        <path data-lugar="Vidro traseiro" class="vidro" d="M48 8 H152 L170 52 H30 Z" />
+        <path data-lugar="Tampa do porta-malas" d="M18 52 H182 L186 96 H14 Z" />
+        <path data-lugar="Lanterna esquerda" class="vidro" d="M20 58 H54 V78 H19 Z" />
+        <path data-lugar="Lanterna direita" class="vidro" d="M146 58 H180 L181 78 H146 Z" />
+        <path data-lugar="Para-choque traseiro" d="M14 96 H186 V110 Q186 118 178 118 H22 Q14 118 14 110 Z" />
+        <path data-lugar="Roda traseira esquerda" class="pneu" d="M22 118 H52 V132 H22 Z" />
+        <path data-lugar="Roda traseira direita" class="pneu" d="M148 118 H178 V132 H148 Z" />
+    </g>
+
+    <g class="rotulos" text-anchor="middle">
+        <text x="280" y="12">FRENTE</text>
+        <text x="280" y="762">TRASEIRA</text>
+        <text x="85" y="612">LADO ESQUERDO</text>
+        <text x="475" y="612">LADO DIREITO</text>
+    </g>
+
+    <g class="camada">
+        @for (var i = 0; i < Model.Marcas.Count; i++)
+        {
+            var marca = Model.Marcas[i];
+            <g transform="translate(@marca.X @marca.Y)">
+                <use href="#forma-@marca.Tipo" />
+                @* Razor não aceita atributos em <text> dentro de bloco de código *@
+                @Html.Raw($"<text class=\"numero\" text-anchor=\"middle\" y=\"{(marca.Tipo == "quebrado" ? 9 : 5)}\">{i + 1}</text>")
+            </g>
+        }
+    </g>
+</svg>

@@ -1,0 +1,62 @@
+@model ChegadaCarro
+@{
+    Layout = null;
+    var nomes = new Dictionary<string, string>
+    {
+        ["risco"] = "Risco",
+        ["amassado"] = "Amassado",
+        ["quebrado"] = "Quebrado"
+    };
+}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Chegada @Model.Placa</title>
+    <link rel="stylesheet" href="~/css/chegada.css" asp-append-version="true" />
+</head>
+<body>
+    <partial name="_Formas" />
+
+    <nav class="acoes">
+        <a class="botao" asp-controller="Chegada" asp-action="Index">Voltar</a>
+        <button type="button" class="botao" onclick="window.print()">Imprimir</button>
+    </nav>
+
+    <main class="folha">
+        <header class="folha-topo">
+            <div>
+                <h1>Carro na Chegada</h1>
+                <p><strong>Cliente:</strong> @Model.Cliente</p>
+                <p><strong>Data e hora:</strong> @Brasilia.DataHora(Model.Data) (horário de Brasília)</p>
+            </div>
+            <p class="folha-placa">@Model.Placa</p>
+        </header>
+
+        <div class="folha-carro">
+            <partial name="_Carro" model="new CarroDesenho(null, Model.Marcas)" />
+        </div>
+
+        <section>
+            <h2>Marcas</h2>
+            @if (Model.Marcas.Count == 0)
+            {
+                <p>Nenhuma avaria marcada.</p>
+            }
+            <ol class="folha-marcas">
+                @for (var i = 0; i < Model.Marcas.Count; i++)
+                {
+                    var marca = Model.Marcas[i];
+                    <li><strong>@(i + 1).</strong> @nomes.GetValueOrDefault(marca.Tipo, marca.Tipo): @marca.Lugar</li>
+                }
+            </ol>
+        </section>
+
+        <section class="folha-assinatura">
+            <img src="@Model.Assinatura" alt="Assinatura do cliente" />
+            <p>Assinatura do cliente</p>
+        </section>
+    </main>
+</body>
+</html>

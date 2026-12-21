@@ -1,0 +1,533 @@
+@font-face {
+    font-family: "Inter";
+    font-weight: 400;
+    src: url("../fontes/Inter-400.ttf") format("truetype");
+}
+
+@font-face {
+    font-family: "Inter";
+    font-weight: 600;
+    src: url("../fontes/Inter-600.ttf") format("truetype");
+}
+
+@font-face {
+    font-family: "Inter";
+    font-weight: 800;
+    src: url("../fontes/Inter-800.ttf") format("truetype");
+}
+
+:root {
+    --marinho: #0b1f4d;
+    --vermelho: #d0021b;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: "Inter", system-ui, sans-serif;
+    background: #fff;
+    color: var(--marinho);
+}
+
+button {
+    font: inherit;
+}
+
+h2 {
+    margin: 0 0 8px;
+    font-size: 1rem;
+    font-weight: 800;
+}
+
+/* Topo */
+.topo {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 12px;
+    border-bottom: 2px solid var(--marinho);
+}
+
+.topo-titulo {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+}
+
+/* Placa no padrão Mercosul */
+.placa {
+    display: block;
+    width: 100%;
+    max-width: 420px;
+    overflow: hidden;
+    border: 3px solid var(--marinho);
+    border-radius: 10px;
+}
+
+.placa:focus-within {
+    outline: 3px solid var(--marinho);
+    outline-offset: 3px;
+}
+
+.placa-faixa {
+    display: block;
+    padding: 4px;
+    background: var(--marinho);
+    color: #fff;
+    font-size: .75rem;
+    font-weight: 600;
+    text-align: center;
+    text-transform: uppercase;
+}
+
+.placa-numero {
+    display: block;
+    width: 100%;
+    border: 0;
+    outline: 0;
+    padding: 4px 8px;
+    background: transparent;
+    color: var(--marinho);
+    font: inherit;
+    font-size: clamp(2.5rem, 13vw, 4.5rem);
+    font-weight: 800;
+    letter-spacing: .06em;
+    text-align: center;
+    text-transform: uppercase;
+}
+
+.placa-numero::placeholder {
+    color: #c5cad3;
+}
+
+/* Grade da tela: uma coluna no estreito, lista ao lado no largo */
+.conteudo {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "tipos" "desenho" "marcas" "assinatura";
+    gap: 20px;
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 16px 12px 32px;
+}
+
+@media (min-width: 720px) {
+    .conteudo {
+        grid-template-columns: minmax(0, 1fr) 280px;
+        grid-template-areas:
+            "tipos tipos"
+            "desenho marcas"
+            "assinatura assinatura";
+    }
+}
+
+/* Tipo de marca */
+.tipos {
+    grid-area: tipos;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.tipos legend {
+    width: 100%;
+    margin-bottom: 8px;
+    padding: 0;
+    text-align: center;
+}
+
+.tipo input {
+    position: absolute;
+    opacity: 0;
+}
+
+.tipo span {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 48px;
+    padding: 8px 16px;
+    border: 2px solid var(--marinho);
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.tipo input:checked + span {
+    background: var(--marinho);
+    color: #fff;
+}
+
+.tipo input:focus-visible + span {
+    outline: 3px solid var(--marinho);
+    outline-offset: 2px;
+}
+
+.tipo svg {
+    width: 24px;
+    height: 24px;
+}
+
+/* Desenho do carro */
+.desenho {
+    grid-area: desenho;
+}
+
+.carro {
+    display: block;
+    width: 100%;
+    max-width: 640px;
+    margin: 0 auto;
+}
+
+#carro {
+    touch-action: manipulation;
+    user-select: none;
+}
+
+.carro [data-lugar] {
+    fill: #fff;
+    stroke: var(--marinho);
+    stroke-width: 2;
+    stroke-linejoin: round;
+}
+
+#carro [data-lugar] {
+    cursor: crosshair;
+}
+
+/* Vidros, faróis e pneus: azul bem claro, só para se distinguirem da lataria */
+.carro [data-lugar].vidro,
+.carro [data-lugar].pneu,
+.carro [data-lugar] .pneu {
+    fill: #e6eaf3;
+}
+
+.carro [data-lugar] circle:not(.pneu) {
+    fill: #fff;
+}
+
+.formas {
+    position: absolute;
+}
+
+.rotulos {
+    fill: var(--marinho);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: .08em;
+}
+
+/* Marcas */
+.forma {
+    fill: var(--vermelho);
+    stroke: #fff;
+    stroke-width: 2;
+}
+
+.camada {
+    pointer-events: none;
+}
+
+.numero {
+    fill: #fff;
+    font-size: 15px;
+    font-weight: 800;
+}
+
+.marcas {
+    grid-area: marcas;
+}
+
+.marcas ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.marcas li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid #d5d9e4;
+}
+
+.marcas li svg {
+    flex: none;
+    width: 36px;
+    height: 36px;
+}
+
+.marcas li span {
+    flex: 1;
+}
+
+.marcas li strong,
+.marcas li small {
+    display: block;
+}
+
+.marcas li strong {
+    font-weight: 600;
+}
+
+.aviso {
+    margin: 0;
+    font-size: .875rem;
+}
+
+.botao {
+    min-height: 40px;
+    padding: 6px 12px;
+    border: 2px solid var(--marinho);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--marinho);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+/* Assinatura */
+.assinatura {
+    grid-area: assinatura;
+}
+
+#assinatura {
+    display: block;
+    width: 100%;
+    height: auto;
+    background: #fff;
+    border: 2px solid var(--marinho);
+    border-radius: 8px;
+    touch-action: none;
+    cursor: crosshair;
+}
+
+.assinatura-rodape {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 8px;
+}
+
+#aviso-assinatura,
+#aviso-tipo {
+    color: var(--vermelho);
+    font-weight: 600;
+}
+
+#aviso-tipo {
+    width: 100%;
+    text-align: center;
+}
+
+#aviso-tipo:empty {
+    display: none;
+}
+
+/* Salvar e resultado */
+.salvar {
+    grid-column: 1 / -1;
+    min-height: 52px;
+    background: var(--marinho);
+    color: #fff;
+    font-size: 1.125rem;
+}
+
+.resultado {
+    max-width: 1016px;
+    margin: 16px auto 0;
+    padding: 12px 16px;
+    border: 2px solid var(--marinho);
+    border-radius: 8px;
+    font-weight: 600;
+    text-align: center;
+}
+
+.resultado.erro {
+    border-color: var(--vermelho);
+    color: var(--vermelho);
+    list-style: none;
+}
+
+.definitivo {
+    grid-column: 1 / -1;
+    text-align: center;
+}
+
+/* Cliente */
+.cliente {
+    width: 100%;
+    max-width: 420px;
+    font-weight: 600;
+}
+
+.cliente input {
+    display: block;
+    width: 100%;
+    min-height: 48px;
+    margin-top: 4px;
+    padding: 8px 12px;
+    border: 2px solid var(--marinho);
+    border-radius: 8px;
+    color: var(--marinho);
+    font: inherit;
+}
+
+/* Últimas chegadas */
+.ultimas {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 16px 12px 32px;
+    border-top: 2px solid var(--marinho);
+}
+
+.cartoes {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 12px;
+}
+
+.cartao {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 8px;
+    border: 2px solid var(--marinho);
+    border-radius: 8px;
+    color: var(--marinho);
+    text-align: center;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+}
+
+.cartao strong {
+    font-size: 1.25rem;
+    font-weight: 800;
+}
+
+/* No desenho pequeno, sem os nomes dos lados e com as marcas maiores */
+.cartao .rotulos {
+    display: none;
+}
+
+.cartao .forma {
+    transform: scale(1.6);
+}
+
+.cartao .numero {
+    font-size: 24px;
+    transform: translateY(3px);
+}
+
+/* Folha para imprimir (A4) */
+.acoes {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    padding: 12px;
+}
+
+a.botao {
+    display: inline-flex;
+    align-items: center;
+    text-decoration: none;
+}
+
+.folha {
+    max-width: 190mm;
+    margin: 0 auto;
+    padding: 0 8px 16px;
+}
+
+.folha p {
+    margin: 2px 0;
+}
+
+.folha h1 {
+    margin: 0 0 4px;
+    font-size: 1.25rem;
+    font-weight: 800;
+}
+
+.folha-topo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--marinho);
+}
+
+.folha .folha-placa {
+    padding: 2px 14px;
+    border: 3px solid var(--marinho);
+    border-radius: 8px;
+    font-size: 2rem;
+    font-weight: 800;
+    letter-spacing: .06em;
+}
+
+.folha-carro .carro {
+    max-width: 90mm;
+    margin: 8px auto;
+}
+
+.folha-marcas {
+    columns: 3 45mm;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 8.5pt;
+}
+
+.folha-marcas li {
+    break-inside: avoid;
+}
+
+.folha-assinatura {
+    max-width: 100mm;
+    margin: 8px auto 0;
+    text-align: center;
+    break-inside: avoid;
+}
+
+.folha-assinatura img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-bottom: 1px solid var(--marinho);
+}
+
+@page {
+    size: A4;
+    margin: 10mm;
+}
+
+@media print {
+    body {
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+    }
+
+    .acoes {
+        display: none;
+    }
+
+    .folha {
+        padding: 0;
+    }
+}

@@ -15,4 +15,10 @@
     <PackageReference Include="X.PagedList.Mvc.Core" Version="8.4.3" />
   </ItemGroup>
 
+  <!-- Telas de exemplo do modelo: ficam na pasta, mas fora do app -->
+  <ItemGroup>
+    <Compile Remove="Controllers\DashboardController.cs;Controllers\EtiquetasController.cs;Controllers\IntegracoesController.cs;Controllers\LancamentosController.cs" />
+    <Content Remove="Views\Dashboard\**;Views\Etiquetas\**;Views\Integracoes\**;Views\Lancamentos\**" />
+  </ItemGroup>
+
 </Project>

@@ -1,0 +1,145 @@
+@model ChegadaForm
+@{
+    Layout = null;
+    var modoExemplo = ViewData["ModoExemplo"] is true;
+    var salvo = ViewData["Salvo"] as string;
+    var tela = (TelaChegada)ViewData["Tela"]!;
+    var erros = ViewData.ModelState.Values.SelectMany(v => v.Errors).ToList();
+
+    var tipos = new[]
+    {
+        (Valor: "risco", Nome: "Risco"),
+        (Valor: "amassado", Nome: "Amassado"),
+        (Valor: "quebrado", Nome: "Quebrado")
+    };
+}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Carro na Chegada</title>
+    <link rel="stylesheet" href="~/css/chegada.css" asp-append-version="true" />
+</head>
+<body>
+    <partial name="_Formas" />
+
+    <!-- No modo de exemplo não sai token: ele usa cookie e impede a página de abrir na prévia -->
+    <form id="chegada" method="post" asp-controller="Chegada" asp-action="Index" asp-antiforgery="@(!modoExemplo)">
+    <header class="topo">
+        <h1 class="topo-titulo">Carro na Chegada</h1>
+
+        <label class="placa">
+            <span class="placa-faixa">Placa do carro</span>
+            <input class="placa-numero" type="text" name="placa" maxlength="8" value="@Model.Placa"
+                   placeholder="ABC1D23" autocomplete="off" autocapitalize="characters" spellcheck="false" />
+        </label>
+
+        <label class="cliente">
+            <span>Cliente</span>
+            <input type="text" name="Cliente" list="clientes" value="@Model.Cliente"
+                   placeholder="Digite e escolha no cadastro" autocomplete="off" />
+        </label>
+        <datalist id="clientes">
+            @foreach (var cliente in tela.Clientes)
+            {
+                <option value="@cliente.Rotulo"></option>
+            }
+        </datalist>
+    </header>
+
+    @if (salvo != null)
+    {
+        <p class="resultado" role="status">
+            Chegada do carro @salvo salva.
+            @if (modoExemplo)
+            {
+                <span>Modo de exemplo: fica só na memória.</span>
+            }
+        </p>
+    }
+    @if (erros.Count > 0)
+    {
+        <ul class="resultado erro" role="alert">
+            @foreach (var erro in erros)
+            {
+                <li>@erro.ErrorMessage</li>
+            }
+        </ul>
+    }
+
+    <main class="conteudo">
+        <fieldset class="tipos">
+            <legend>Escolha o tipo e toque no desenho</legend>
+            @foreach (var tipo in tipos)
+            {
+                <label class="tipo">
+                    <input type="radio" name="tipo" value="@tipo.Valor" data-nome="@tipo.Nome" checked="@(tipo.Valor == Model.Tipo)" />
+                    <span>
+                        <svg viewBox="-18 -18 36 36" aria-hidden="true"><use href="#forma-@tipo.Valor" /></svg>
+                        @tipo.Nome
+                    </span>
+                </label>
+            }
+            <p id="aviso-tipo" class="aviso" role="status"></p>
+        </fieldset>
+
+        <section class="desenho">
+            <partial name="_Carro" model='new CarroDesenho("carro", Array.Empty<MarcaCarro>())' />
+        </section>
+
+        <section class="marcas">
+            <h2>Marcas</h2>
+            <p id="sem-marcas" class="aviso">Nenhuma marca ainda.</p>
+            <ol id="lista"></ol>
+        </section>
+
+        <section class="assinatura">
+            <h2>Assinatura do cliente</h2>
+            <canvas id="assinatura" width="900" height="260" aria-label="Quadro para assinar"></canvas>
+            <div class="assinatura-rodape">
+                <p id="aviso-assinatura" class="aviso" role="status"></p>
+                <button type="button" id="limpar" class="botao">Limpar assinatura</button>
+            </div>
+        </section>
+
+        <input type="hidden" id="campo-marcas" name="Marcas" value="@Model.Marcas" />
+        <input type="hidden" id="campo-assinatura" name="Assinatura" value="@Model.Assinatura" />
+        <p class="aviso definitivo">Confira antes: depois de salva, a chegada não muda mais.</p>
+        <button type="submit" class="botao salvar">Salvar</button>
+    </main>
+    </form>
+
+    <section class="ultimas">
+        <h2>Últimas chegadas</h2>
+        @if (tela.Ultimas.Count == 0)
+        {
+            <p class="aviso">Nenhuma chegada salva ainda.</p>
+        }
+        <div class="cartoes">
+            @foreach (var chegada in tela.Ultimas)
+            {
+                <a class="cartao" asp-controller="Chegada" asp-action="Imprimir" asp-route-id="@chegada.Id">
+                    <partial name="_Carro" model="new CarroDesenho(null, chegada.Marcas)" />
+                    <strong>@chegada.Placa</strong>
+                    <span>@chegada.Cliente</span>
+                    <small>@Brasilia.DataHora(chegada.Data)</small>
+                </a>
+            }
+        </div>
+    </section>
+
+    <template id="item-marca">
+        <li>
+            <svg viewBox="-18 -18 36 36" aria-hidden="true">
+                <use />
+                <text class="numero" text-anchor="middle"></text>
+            </svg>
+            <span><strong></strong><small></small></span>
+            <button type="button" class="botao">Apagar</button>
+        </li>
+    </template>
+
+    <script src="~/js/chegada.js" asp-append-version="true"></script>
+</body>
+</html>
