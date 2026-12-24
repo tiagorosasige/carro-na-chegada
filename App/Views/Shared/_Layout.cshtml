@@ -32,7 +32,7 @@
         {
             <img class="app-logo" src="@visual.Logo" alt="" onerror="this.remove()" />
         }
-        <a class="app-nome" asp-controller="Dashboard" asp-action="Index">Logo</a>
+        <a class="app-nome" asp-controller="Chegada" asp-action="Index">Carro na Chegada</a>
     </header>
 
     <div class="app-corpo">
@@ -45,14 +45,6 @@
             <ul class="list-unstyled menu-elements">
 
                 @* Um item simples do menu: <li><a asp-controller="Clientes" asp-action="Index">Clientes</a></li> *@
-                <li>
-                    <a href="#etiquetaSubmenu" data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="etiquetaSubmenu" class="dropdown-toggle">Etiquetas</a>
-                    <ul class="collapse list-unstyled" id="etiquetaSubmenu">
-                        <li><a asp-controller="Etiquetas" asp-action="Index">Etiqueta</a></li>
-                        <li><a asp-controller="Etiquetas" asp-action="ListModels">Lista Modelos</a></li>
-                        <li><a asp-controller="Etiquetas" asp-action="NewModel">Adicionar Modelo</a></li>
-                    </ul>
-                </li>
 
             </ul>
         </div>

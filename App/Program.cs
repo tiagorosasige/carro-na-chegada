@@ -22,7 +22,7 @@ builder.Services.AddScoped(servicos => new DBAccess(LicencaMiddleware.BancoAtual
 
 // Modo de exemplo: só em desenvolvimento e com DADOS_DE_EXEMPLO=1
 var modoExemplo = builder.Environment.IsDevelopment()
-    && Environment.GetEnvironmentVariable("DADOS_DE_EXEMPLO") == "1";
+    && builder.Configuration["DADOS_DE_EXEMPLO"] == "1";
 
 if (modoExemplo)
     builder.Services.AddSingleton<IGuardaChegada, GuardaEmMemoria>();
@@ -64,8 +64,8 @@ app.UseStaticFiles();
 if (!(app.Environment.IsDevelopment() && app.Configuration["DADOS_DE_EXEMPLO"] == "1"))
     app.UseMiddleware<LicencaMiddleware>();
 
-// No modo de exemplo nÃ£o hÃ¡ sessÃ£o para conferir: a conferÃªncia que o site.js faz antes de enviar um formulÃ¡rio
-// responde que estÃ¡ tudo certo. Fora desse modo, quem responde Ã© o LicencaController.
+// No modo de exemplo não há sessão para conferir: a conferência que o site.js faz antes de enviar um formulário
+// responde que está tudo certo. Fora desse modo, quem responde é o LicencaController.
 if (app.Environment.IsDevelopment() && app.Configuration["DADOS_DE_EXEMPLO"] == "1")
     app.Use((contexto, proximo) =>
     {

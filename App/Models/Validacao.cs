@@ -16,6 +16,9 @@ namespace App.Models
         /// <summary>Limite para a chegada caber em uma folha impressa.</summary>
         public const int MaximoMarcas = 60;
 
+        /// <summary>Tamanho máximo da assinatura em texto (PNG em data URL).</summary>
+        public const int MaximoDaAssinatura = 500_000;
+
         /// <summary>Devolve a placa em maiúsculas e sem traço, ou null se não for válida.</summary>
         public static string? Placa(string? texto)
         {
@@ -25,7 +28,7 @@ namespace App.Models
 
         public static bool Assinatura(string? dados)
         {
-            if (dados == null || dados.Length > 500_000 || !dados.StartsWith(PrefixoPng, StringComparison.Ordinal))
+            if (dados == null || dados.Length > MaximoDaAssinatura || !dados.StartsWith(PrefixoPng, StringComparison.Ordinal))
                 return false;
 
             var base64 = dados.Substring(PrefixoPng.Length);

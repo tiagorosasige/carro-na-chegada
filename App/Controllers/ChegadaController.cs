@@ -8,6 +8,7 @@ namespace App.Controllers
     public class ChegadaController : Controller
     {
         private const int QuantasMostrar = 12;
+        private const int MinimoNaBusca = 2;
 
         private readonly IGuardaChegada _guarda;
         private readonly ILogger<ChegadaController> _log;
@@ -22,16 +23,34 @@ namespace App.Controllers
         public IActionResult Index(string? salvo)
         {
             ViewData["Salvo"] = Validacao.Placa(salvo);
-            return Tela(new ChegadaForm(), LerClientes());
+            return Tela(new ChegadaForm());
+        }
+
+        /// <summary>Clientes do cadastro com o texto digitado no nome. A tela chama enquanto a pessoa digita.</summary>
+        [HttpGet]
+        public IActionResult Clientes(string? termo)
+        {
+            termo = (termo ?? "").Trim();
+            if (termo.Length < MinimoNaBusca || termo.Length > ChegadaForm.MaximoDoCliente)
+                return Json(Array.Empty<object>());
+
+            try
+            {
+                return Json(_guarda.BuscarClientes(termo).Select(c => new { id = c.Id, rotulo = c.Rotulo }));
+            }
+            catch (Exception erro) when (erro is MongoException or TimeoutException)
+            {
+                _log.LogError(erro, "Falha ao buscar clientes");
+                return StatusCode(StatusCodes.Status503ServiceUnavailable);
+            }
         }
 
         // A proteção antiforgery é ligada no Program.cs, fora do modo de exemplo.
         [HttpPost]
         public IActionResult Index(ChegadaForm form)
         {
-            var clientes = LerClientes();
-            var cliente = clientes.FirstOrDefault(c =>
-                string.Equals(c.Rotulo, form.Cliente?.Trim(), StringComparison.OrdinalIgnoreCase));
+            // Vale o Id que a busca da tela entregou: só esse cliente é lido no cadastro.
+            var cliente = LerCliente(form.ClienteId);
             var placa = Validacao.Placa(form.Placa);
             var marcas = Validacao.Marcas(form.Marcas);
 
@@ -75,7 +94,7 @@ namespace App.Controllers
                 }
             }
 
-            return Tela(form, clientes);
+            return Tela(form);
         }
 
         [HttpGet]
@@ -85,13 +104,28 @@ namespace App.Controllers
             return chegada == null ? NotFound() : View(chegada);
         }
 
-        private IReadOnlyList<ClienteErp> LerClientes() => Ler(_guarda.Clientes, "o cadastro de clientes");
+        private ClienteErp? LerCliente(string? id)
+        {
+            if (!ObjectId.TryParse(id, out _))
+                return null;
 
-        private IActionResult Tela(ChegadaForm form, IReadOnlyList<ClienteErp> clientes)
+            try
+            {
+                return _guarda.Cliente(id!);
+            }
+            catch (Exception erro) when (erro is MongoException or TimeoutException)
+            {
+                _log.LogError(erro, "Falha ao ler o cliente");
+                ModelState.AddModelError("", "Não deu para ler o cadastro de clientes no banco.");
+                return null;
+            }
+        }
+
+        private IActionResult Tela(ChegadaForm form)
         {
             var ultimas = Ler(() => _guarda.Ultimas(QuantasMostrar), "as últimas chegadas");
             ViewData["ModoExemplo"] = _guarda.ModoExemplo;
-            ViewData["Tela"] = new TelaChegada(clientes, ultimas);
+            ViewData["Tela"] = new TelaChegada(ultimas);
             return View(nameof(Index), form);
         }
 

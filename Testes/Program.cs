@@ -28,6 +28,7 @@ ChegadaForm Formulario(string? assinatura, string? marcas = null) => new()
 {
     Placa = "ABC1D23",
     Cliente = "Ana Exemplo",
+    ClienteId = "000000000000000000000001",
     Assinatura = assinatura,
     Marcas = marcas
 };
@@ -60,6 +61,20 @@ foreach (var (caso, assinatura) in new[] { ("vazia", ""), ("que não é PNG", "d
     Conferir("salva com assinatura", resposta is RedirectToActionResult && salva != null && ObjectId.TryParse(salva.Id, out _));
     Conferir("cada marca guarda o seu lugar", salva != null && salva.Marcas.Select(m => m.Lugar)
         .SequenceEqual(new[] { "Capô", "Porta dianteira esquerda", "Lanterna direita" }));
+}
+
+// Cliente: vale o Id que a busca entregou
+{
+    var semCliente = Formulario(Png);
+    semCliente.ClienteId = "000000000000000000000009";
+    var (guarda, controller, resposta) = Salvar(semCliente);
+    Conferir("não salva com cliente que não está no cadastro",
+        resposta is ViewResult && guarda.Ultimas(1).Count == 0
+        && controller.ModelState.Values.SelectMany(v => v.Errors).Any(e => e.ErrorMessage.Contains("cliente")));
+
+    var busca = new GuardaEmMemoria().BuscarClientes("exemplo");
+    Conferir("a busca traz só os clientes com o texto digitado", busca.Select(c => c.Nome).SequenceEqual(new[] { "Ana Exemplo", "Bruno Exemplo" }));
+    Conferir("a busca tem teto", ListaClientes.MaximoNaBusca == 20);
 }
 
 Conferir("marca sem lugar é recusada", Validacao.Marcas("[{\"tipo\":\"risco\",\"lugar\":\"\",\"x\":1,\"y\":1}]") == null);

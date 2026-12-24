@@ -131,6 +131,52 @@
 
     document.getElementById("limpar").addEventListener("click", limparAssinatura);
 
+    // Cliente: a lista vem do cadastro conforme a pessoa digita, uma busca por pausa na digitação.
+    const campoCliente = document.getElementById("cliente");
+    const campoClienteId = document.getElementById("cliente-id");
+    const opcoesCliente = document.getElementById("clientes");
+    const avisoCliente = document.getElementById("aviso-cliente");
+    let esperaCliente = null;
+    let pedidoCliente = 0;
+
+    // Só vale o cliente que está na lista: o Id dele segue no campo oculto.
+    function escolherCliente() {
+        const escolhido = Array.from(opcoesCliente.options).find(function (opcao) {
+            return opcao.value === campoCliente.value;
+        });
+        campoClienteId.value = escolhido ? escolhido.dataset.id : "";
+    }
+
+    campoCliente.addEventListener("input", function () {
+        escolherCliente();
+        clearTimeout(esperaCliente);
+        const termo = campoCliente.value.trim();
+        if (campoClienteId.value || termo.length < 2) return;
+
+        esperaCliente = setTimeout(function () {
+            const pedido = ++pedidoCliente;
+            fetch(campoCliente.dataset.busca + "?termo=" + encodeURIComponent(termo), { credentials: "same-origin" })
+                .then(function (resposta) {
+                    if (!resposta.ok) throw new Error("busca de clientes: " + resposta.status);
+                    return resposta.json();
+                })
+                .then(function (clientes) {
+                    if (pedido !== pedidoCliente) return; // já há uma busca mais nova
+                    avisoCliente.hidden = true;
+                    opcoesCliente.replaceChildren(...clientes.map(function (cliente) {
+                        const opcao = document.createElement("option");
+                        opcao.value = cliente.rotulo;
+                        opcao.dataset.id = cliente.id;
+                        return opcao;
+                    }));
+                    escolherCliente();
+                })
+                .catch(function () {
+                    if (pedido === pedidoCliente) avisoCliente.hidden = false;
+                });
+        }, 300);
+    });
+
     // Ao salvar, as marcas e a assinatura vão junto no formulário.
     const salvar = document.querySelector(".salvar");
     document.getElementById("chegada").addEventListener("submit", function () {

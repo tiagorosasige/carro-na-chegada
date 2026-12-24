@@ -36,7 +36,7 @@ namespace App.Models
     public record CarroDesenho(string? Id, IReadOnlyList<MarcaCarro> Marcas);
 
     /// <summary>Dados da tela além do formulário.</summary>
-    public record TelaChegada(IReadOnlyList<ClienteErp> Clientes, IReadOnlyList<ChegadaCarro> Ultimas);
+    public record TelaChegada(IReadOnlyList<ChegadaCarro> Ultimas);
 
     public static class Brasilia
     {

@@ -37,15 +37,14 @@
 
         <label class="cliente">
             <span>Cliente</span>
-            <input type="text" name="Cliente" list="clientes" value="@Model.Cliente"
+            <input type="text" id="cliente" name="Cliente" list="clientes" value="@Model.Cliente" maxlength="@ChegadaForm.MaximoDoCliente"
+                   data-busca="@Url.Action("Clientes", "Chegada")"
                    placeholder="Digite e escolha no cadastro" autocomplete="off" />
         </label>
-        <datalist id="clientes">
-            @foreach (var cliente in tela.Clientes)
-            {
-                <option value="@cliente.Rotulo"></option>
-            }
-        </datalist>
+        @* A lista vem da busca no cadastro, conforme a pessoa digita. O Id do escolhido vai no campo oculto. *@
+        <datalist id="clientes"></datalist>
+        <input type="hidden" id="cliente-id" name="ClienteId" value="@Model.ClienteId" />
+        <p id="aviso-cliente" class="aviso" role="alert" hidden>Não deu para buscar os clientes agora. Digite de novo em instantes.</p>
     </header>
 
     @if (salvo != null)
