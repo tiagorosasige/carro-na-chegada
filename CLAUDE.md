@@ -11,9 +11,9 @@ App simples para oficina, sobre o modelo de telas do Venda ERP. É **uma tela s�
 ## O que não tocar
 
 - Trabalhe só nesta pasta (`carro-na-chegada`).
-- Não altere nada em `App/VendaERP.Core`.
-- Em `App/Program.cs`, não altere as linhas de `DBSettings` e de `DBAccess`.
-- Não abra o `appsettings.json`.
+- Não altere nada em `App/VendaERP.Core` (inclui `Security/`) nem o arquivo `App/GlobalData.cs`.
+- Em `App/Program.cs`, não altere as linhas de `DBSettings`, `ConexoesPorLicenca`, `DBAccess` e `LicencaMiddleware`.
+- Não abra o `appsettings.Local.json`.
 
 ## Como trabalhar
 
